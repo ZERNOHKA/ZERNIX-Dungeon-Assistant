@@ -1,6 +1,7 @@
 import { Heart, Sparkles, Sword, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { NoteStatus } from "../components/StorageStatus";
 import { useZernixUserData } from "../context/ZernixUserDataContext";
 import type { ZernixViewId } from "./types";
 import { SessionSceneAtTableCard } from "./components/SessionBriefPanel";
@@ -167,18 +168,7 @@ export function ZernixPreview({ view, conditionKey, onClose }: Props) {
               }}
               placeholder="Сцена, владелец, модификаторы…"
             />
-            <button
-              type="button"
-              className="zernix-btn-secondary zernix-btn-secondary--block zernix-mt-sm zernix-btn-press"
-              disabled={!primary}
-              onClick={() => {
-                console.debug("[ZERNIX] save loot card notes", lootNoteKey);
-                showToast("Saved!");
-                lootNoteGlow.bump();
-              }}
-            >
-              Сохранить заметку
-            </button>
+            <NoteStatus noteKey={lootNoteKey} />
           </div>
         ) : null}
 
@@ -212,7 +202,7 @@ export function ZernixPreview({ view, conditionKey, onClose }: Props) {
             onClick={() => {
               if (!primary) return;
               appendPrepDmNote(`[Loot] ${primary.title}: ${primary.displayLine}`);
-              showToast("Saved!");
+              showToast("Добавлено в заметки сессии");
             }}
           >
             Сохранить в сессию
@@ -315,18 +305,7 @@ export function ZernixPreview({ view, conditionKey, onClose }: Props) {
             }}
             placeholder="Что произошло на столе, крючки на следующий раз…"
           />
-          <button
-            type="button"
-            className="zernix-btn-primary zernix-btn-primary--block zernix-mt-sm zernix-btn-press"
-            onClick={() => {
-              setNoteBody(sessionNoteKey, getNoteBody(sessionNoteKey));
-              console.debug("[ZERNIX] save session:last notes");
-              showToast("Saved!");
-              sessionCodexGlow.bump();
-            }}
-          >
-            Сохранить заметку
-          </button>
+          <NoteStatus noteKey={sessionNoteKey} />
         </div>
 
         <div className="zernix-codex__actions">
@@ -386,7 +365,7 @@ export function ZernixPreview({ view, conditionKey, onClose }: Props) {
         <div className="zernix-codex__parchment">
           <p className="zernix-codex__prose">
             {view === "history"
-              ? `Сохранённых заметок: ${noteCount}. Откройте «История» слева и нажмите строку, чтобы перейти к источнику.`
+              ? `Заметок: ${noteCount}. Откройте «История» слева и нажмите строку, чтобы перейти к источнику.`
               : `Закреплено объектов: ${favCount}. Управляйте списком в основной колонке.`}
           </p>
         </div>
@@ -431,18 +410,7 @@ export function ZernixPreview({ view, conditionKey, onClose }: Props) {
             }}
             placeholder="Мини-лог стола: таймеры, напоминания…"
           />
-          <button
-            type="button"
-            className="zernix-btn-primary zernix-btn-primary--block zernix-mt-sm zernix-btn-press"
-            onClick={() => {
-              setNoteBody(deskKey, getNoteBody(deskKey));
-              console.debug("[ZERNIX] save home:desk");
-              showToast("Saved!");
-              homeDeskGlow.bump();
-            }}
-          >
-            Сохранить
-          </button>
+          <NoteStatus noteKey={deskKey} />
         </div>
 
         <div className="zernix-codex__actions">

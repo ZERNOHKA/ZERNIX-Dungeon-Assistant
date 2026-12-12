@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 
 import { useZernixUserData } from "../context/ZernixUserDataContext";
-import type { ZernixUiSettings } from "../lib/zernixUserStorage";
+import { StorageWarning } from "./StorageStatus";
 
 function useFocusTrap(enabled: boolean, rootRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -132,8 +132,7 @@ export function ZernixProfileModal({ open, onClose }: { open: boolean; onClose: 
             {(profile.affiliation && profile.affiliation.trim()) || "Student · Hexlet College"}
           </div>
           <p className="zernix-codex__prose zernix-profile-mvp__note">
-            Учебный режим MVP — данные профиля сохраняются в <code className="zernix-inline-code">localStorage</code>.
-            Полное редактирование: раздел <strong>Настройки</strong> слева в меню.
+            Имя, подпись и аватар можно изменить в разделе «Настройки».
           </p>
         </div>
       </div>
@@ -145,33 +144,23 @@ export function ZernixProfileModal({ open, onClose }: { open: boolean; onClose: 
 }
 
 export function ZernixQuickSettingsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { settings, patchSettings, showToast } = useZernixUserData();
-
-  function patch(p: Partial<ZernixUiSettings>) {
-    patchSettings(p);
-    showToast("Настройки сохранены");
-  }
+  const { settings, patchSettings } = useZernixUserData();
 
   return (
     <ModalShell open={open} title="Быстрые настройки" onClose={onClose}>
+      <StorageWarning />
       <div className="zernix-quick-settings">
         <ToggleRow
           label="Тёмная тема"
           hint="Чуть глубже фон и контраст для вечерней сессии."
           checked={Boolean(settings.darkMode)}
-          onChange={(v) => patch({ darkMode: v })}
-        />
-        <ToggleRow
-          label="Автосохранение черновиков"
-          hint="Заметки пишутся в хранилище при вводе (как и раньше); переключатель — для зачёта UI."
-          checked={Boolean(settings.autoSaveNotes)}
-          onChange={(v) => patch({ autoSaveNotes: v })}
+          onChange={(v) => patchSettings({ darkMode: v })}
         />
         <ToggleRow
           label="Компактный режим"
           hint="Плотнее списки и панели (как «Компактная» плотность)."
           checked={settings.listDensity === "compact"}
-          onChange={(v) => patch({ listDensity: v ? "compact" : "comfortable" })}
+          onChange={(v) => patchSettings({ listDensity: v ? "compact" : "comfortable" })}
         />
       </div>
       <button type="button" className="zernix-btn-secondary zernix-modal-foot-btn zernix-btn-press" onClick={onClose}>

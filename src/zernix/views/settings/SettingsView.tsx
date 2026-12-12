@@ -1,7 +1,7 @@
 import { useZernixUserData } from "../../../context/ZernixUserDataContext";
 
 export function SettingsView() {
-  const { settings, patchSettings, profile, patchProfile, showToast } = useZernixUserData();
+  const { settings, patchSettings, profile, patchProfile } = useZernixUserData();
 
   return (
     <div className="zernix-page">
@@ -32,41 +32,19 @@ export function SettingsView() {
       </div>
 
       <div className="zernix-premium-panel zernix-panel-pad" style={{ marginTop: 22 }}>
-        <div className="zernix-panel-heading">Режим отображения (MVP)</div>
+        <div className="zernix-panel-heading">Оформление</div>
         <div className="zernix-quick-settings" style={{ marginTop: 10 }}>
           <label className="zernix-toggle-row-mvp">
             <div>
               <div className="zernix-toggle-row-mvp__label">Тёмная тема</div>
-              <div className="zernix-toggle-row-mvp__hint">Глубже фон — удобно для демонстрации.</div>
+              <div className="zernix-toggle-row-mvp__hint">Затемняет фон интерфейса.</div>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={settings.darkMode}
               className={`zernix-switch ${settings.darkMode ? "is-on" : ""} zernix-btn-press`}
-              onClick={() => {
-                patchSettings({ darkMode: !settings.darkMode });
-                console.debug("[ZERNIX] settings dark", !settings.darkMode);
-                showToast("Настройки сохранены");
-              }}
-            >
-              <span className="zernix-switch__knob" />
-            </button>
-          </label>
-          <label className="zernix-toggle-row-mvp">
-            <div>
-              <div className="zernix-toggle-row-mvp__label">Автосохранение</div>
-              <div className="zernix-toggle-row-mvp__hint">Флажок для зачёта; заметки всё равно пишутся в bundle.</div>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.autoSaveNotes}
-              className={`zernix-switch ${settings.autoSaveNotes ? "is-on" : ""} zernix-btn-press`}
-              onClick={() => {
-                patchSettings({ autoSaveNotes: !settings.autoSaveNotes });
-                showToast("Настройки сохранены");
-              }}
+              onClick={() => patchSettings({ darkMode: !settings.darkMode })}
             >
               <span className="zernix-switch__knob" />
             </button>
@@ -74,17 +52,14 @@ export function SettingsView() {
           <label className="zernix-toggle-row-mvp">
             <div>
               <div className="zernix-toggle-row-mvp__label">Компактный режим</div>
-              <div className="zernix-toggle-row-mvp__hint">Синхронизирован с «Компактная» плотность выше.</div>
+              <div className="zernix-toggle-row-mvp__hint">Уменьшает расстояние между строками списка.</div>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={settings.listDensity === "compact"}
               className={`zernix-switch ${settings.listDensity === "compact" ? "is-on" : ""} zernix-btn-press`}
-              onClick={() => {
-                patchSettings({ listDensity: settings.listDensity === "compact" ? "comfortable" : "compact" });
-                showToast("Настройки сохранены");
-              }}
+              onClick={() => patchSettings({ listDensity: settings.listDensity === "compact" ? "comfortable" : "compact" })}
             >
               <span className="zernix-switch__knob" />
             </button>
@@ -104,7 +79,7 @@ export function SettingsView() {
           />
         </label>
         <label className="zernix-field">
-          <span className="zernix-field-label">Подпись (учебный профиль)</span>
+          <span className="zernix-field-label">Подпись</span>
           <input
             className="zernix-input"
             value={profile.affiliation ?? ""}

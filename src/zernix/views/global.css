@@ -530,3 +530,36 @@ html[data-zernix-dark="1"] {
   --zx-panel: #080c14;
   --zx-panel-2: #0a101a;
 }
+
+.zernix-note-status,
+.zernix-storage-warning {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  line-height: 1.5;
+}
+
+.zernix-note-status {
+  margin-top: 8px;
+  color: #decba6;
+  font-size: 13px;
+}
+
+.zernix-storage-warning {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid #99693e;
+  border-radius: 10px;
+  background: #291d14;
+  color: #ffe4c5;
+}
+
+.zernix-note-status button,
+.zernix-storage-warning button {
+  min-height: 36px;
+  color: var(--zx-gold-bright);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

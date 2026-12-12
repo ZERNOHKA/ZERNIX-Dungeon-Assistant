@@ -9,6 +9,7 @@ import {
   Wand2,
 } from "lucide-react";
 
+import { NoteStatus } from "../../../components/StorageStatus";
 import { useZernixUserData } from "../../../context/ZernixUserDataContext";
 import { useAppContent } from "../../../hooks/useAppContent";
 import { LOOT_LOCATION_OPTIONS } from "../../../lib/zernixLocationCatalog";
@@ -326,7 +327,7 @@ export function LootGeneratorView() {
                   className="zx-loot-action"
                   onClick={() => {
                     appendPrepDmNote(`[Loot] ${primaryLoot.title}: ${primaryLoot.displayLine}`);
-                    showToast("Сохранено в сессию");
+                    showToast("Добавлено в заметки сессии");
                   }}
                 >
                   <ScrollText width={15} height={15} strokeWidth={1.4} aria-hidden />
@@ -361,16 +362,7 @@ export function LootGeneratorView() {
                   }}
                   placeholder="Владелец, сцена, модификаторы…"
                 />
-                <button
-                  type="button"
-                  className="zx-loot-notes__save"
-                  onClick={() => {
-                    showToast("Saved!");
-                    noteGlow.bump();
-                  }}
-                >
-                  Сохранить заметку
-                </button>
+                <NoteStatus noteKey={featuredNoteKey} />
               </div>
             </aside>
           </div>

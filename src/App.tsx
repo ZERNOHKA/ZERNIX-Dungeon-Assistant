@@ -7,6 +7,7 @@ import { ZERNIX_ART } from "./lib/zernixArt";
 
 const SECTION_BG_ROTATION_MS = 14000;
 
+import { StorageWarning } from "./components/StorageStatus";
 import { ZernixProfileModal, ZernixQuickSettingsModal } from "./components/ZernixDeskModals";
 import {
   BookOpen,
@@ -361,6 +362,7 @@ export default function App() {
             </div>
           </header>
 
+          <StorageWarning />
           {main}
         </main>
 
