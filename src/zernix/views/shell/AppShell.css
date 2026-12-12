@@ -1773,3 +1773,131 @@ input[type="checkbox"].zernix-checkbox:focus-visible {
   margin-top: 8px;
 }
 
+.zernix-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgba(3, 5, 9, 0.8);
+  padding: 14px;
+}
+
+.zernix-modal-panel {
+  width: min(100%, 440px);
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+  padding: 20px;
+}
+
+.zernix-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--zx-gold-bright);
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.zernix-modal-close {
+  padding: 10px;
+}
+
+.zernix-modal-foot-btn {
+  margin-top: 16px;
+}
+
+.zernix-toast {
+  position: fixed;
+  z-index: 30;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  pointer-events: none;
+  padding: 10px 16px;
+  border: 1px solid var(--zx-border);
+  border-radius: 12px;
+  background: #17191e;
+  color: var(--zx-gold-bright);
+}
+
+@media (max-width: 1280px) {
+  .zernix-region-detail,
+  .zernix-region-footer {
+    grid-row: auto;
+  }
+
+  .zernix-region-detail {
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 1100px) {
+  .zernix-topbar {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .zernix-topbar > [aria-hidden] {
+    display: none;
+  }
+
+  .zernix-topbar-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 860px) {
+  .zernix-app-shell {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .zernix-region-sidebar {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .zernix-sidebar-inner {
+    flex-direction: row;
+    gap: 8px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .zernix-sidebar-inner > :not(.zernix-nav-btn),
+  .zernix-nav-btn__hint {
+    display: none;
+  }
+
+  .zernix-nav-btn {
+    width: auto;
+    flex: none;
+    align-items: center;
+    margin: 0;
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  .zernix-app-root .zernix-app-shell .zernix-region-main,
+  .zernix-region-detail {
+    padding: 18px 12px;
+  }
+
+  .zernix-app-shell .zernix-topbar-center {
+    opacity: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .zernix-footer-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+  }
+}

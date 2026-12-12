@@ -21,8 +21,6 @@ export type ZernixUiSettings = {
   catalogLang: "ru" | "en";
   /** Тёмнее палитра (`data-zernix-dark` на корневом html). */
   darkMode: boolean;
-  /** Флаг для UI: заметки и так сохраняются через localStorage bundle. */
-  autoSaveNotes: boolean;
 };
 
 export type ZernixProfile = {
@@ -130,7 +128,7 @@ export function defaultZernixUserBundle(): ZernixUserBundle {
   return {
     favorites: [],
     notes: {},
-    settings: { listDensity: "comfortable", catalogLang: "ru", darkMode: false, autoSaveNotes: true },
+    settings: { listDensity: "comfortable", catalogLang: "ru", darkMode: false },
     profile: { displayName: "ZERNOHKA", avatarDataUrl: "", affiliation: "Student · Hexlet College" },
     dmSession: defaultDmSession(),
     worldHints: defaultWorldHints(),
@@ -196,21 +194,10 @@ function mergeBundle(raw: unknown): ZernixUserBundle {
   }
 
   const settings: ZernixUiSettings = {
-    ...d.settings,
-    ...(p.settings && typeof p.settings === "object" ? (p.settings as ZernixUiSettings) : {}),
+    listDensity: p.settings?.listDensity === "compact" ? "compact" : d.settings.listDensity,
+    catalogLang: p.settings?.catalogLang === "en" ? "en" : d.settings.catalogLang,
+    darkMode: p.settings?.darkMode === true,
   };
-  if (settings.listDensity !== "comfortable" && settings.listDensity !== "compact") {
-    settings.listDensity = d.settings.listDensity;
-  }
-  if (settings.catalogLang !== "ru" && settings.catalogLang !== "en") {
-    settings.catalogLang = d.settings.catalogLang;
-  }
-  if (typeof settings.darkMode !== "boolean") {
-    settings.darkMode = Boolean(d.settings.darkMode);
-  }
-  if (typeof settings.autoSaveNotes !== "boolean") {
-    settings.autoSaveNotes = d.settings.autoSaveNotes !== undefined ? Boolean(d.settings.autoSaveNotes) : true;
-  }
 
   const profile: ZernixProfile = {
     ...d.profile,
@@ -248,20 +235,45 @@ function mergeBundle(raw: unknown): ZernixUserBundle {
   return { favorites, notes, settings, profile, dmSession, worldHints };
 }
 
-export function loadZernixUserBundle(): ZernixUserBundle {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultZernixUserBundle();
-    return mergeBundle(JSON.parse(raw));
-  } catch {
-    return defaultZernixUserBundle();
-  }
+export type StorageError = "read" | "write";
+
+type UserStorage = {
+  bundle: ZernixUserBundle;
+  error: StorageError | null;
+  save: (bundle: ZernixUserBundle) => StorageError | null;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-export function persistZernixUserBundle(b: ZernixUserBundle): void {
+export function openUserStorage(storage?: Pick<Storage, "getItem" | "setItem">): UserStorage {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(b));
+    const target = storage ?? window.localStorage;
+    const raw = target.getItem(STORAGE_KEY);
+    const data: unknown = raw === null ? {} : JSON.parse(raw);
+    if (!isRecord(data)) throw new Error("Invalid user data");
+    if ("notes" in data) {
+      const notes = data.notes;
+      if (!isRecord(notes) || Object.values(notes).some((note) => !isRecord(note) || typeof note.body !== "string")) {
+        throw new Error("Invalid notes");
+      }
+    }
+
+    return {
+      bundle: mergeBundle(data),
+      error: null,
+      save(bundle) {
+        try {
+          target.setItem(STORAGE_KEY, JSON.stringify(bundle));
+          return null;
+        } catch {
+          return "write";
+        }
+      },
+    };
   } catch {
-    /* quota / private mode */
+    // Пока исходные данные не удалось прочитать, сохраняем правки только в памяти.
+    return { bundle: defaultZernixUserBundle(), error: "read", save: () => "read" };
   }
 }

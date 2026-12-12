@@ -17,15 +17,14 @@ import {
   DM_TIMELINE_CAP,
   defaultDmSession,
   defaultWorldHints,
-  loadZernixUserBundle,
-  persistZernixUserBundle,
+  openUserStorage,
+  type StorageError,
   type DmSessionBlock,
   type DmTimelineEntry,
   type FavoriteEntry,
   type FavoriteKind,
   type ZernixProfile,
   type ZernixUiSettings,
-  type ZernixUserBundle,
   type ZernixWorldHints,
 } from "../lib/zernixUserStorage";
 import { pickRandomSessionHook } from "../zernix/sessionHookLines";
@@ -80,6 +79,8 @@ type ZernixUserDataContextValue = {
   worldHints: ZernixWorldHints;
   patchWorldHints: (p: Partial<ZernixWorldHints>) => void;
   clearWorldHints: () => void;
+  storageError: StorageError | null;
+  retrySave: () => void;
   toastMessage: string | null;
   showToast: (msg: string) => void;
 };
@@ -87,16 +88,22 @@ type ZernixUserDataContextValue = {
 const ZernixUserDataContext = createContext<ZernixUserDataContextValue | null>(null);
 
 export function ZernixUserDataProvider({ children }: { children: ReactNode }) {
-  const [bundle, setBundle] = useState<ZernixUserBundle>(() => loadZernixUserBundle());
+  const [storage] = useState(() => openUserStorage());
+  const [bundle, setBundle] = useState(storage.bundle);
+  const [storageError, setStorageError] = useState(storage.error);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useLayoutEffect(() => {
     applyDomFromSettings(bundle.settings);
   }, [bundle.settings]);
 
-  useEffect(() => {
-    persistZernixUserBundle(bundle);
-  }, [bundle]);
+  const retrySave = useCallback(() => {
+    setStorageError(storage.save(bundle));
+  }, [storage, bundle]);
+
+  useLayoutEffect(() => {
+    if (bundle !== storage.bundle) retrySave();
+  }, [bundle, storage, retrySave]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -497,6 +504,8 @@ export function ZernixUserDataProvider({ children }: { children: ReactNode }) {
       favorites: bundle.favorites,
       dmSession: bundle.dmSession ?? defaultDmSession(),
       worldHints: bundle.worldHints ?? defaultWorldHints(),
+      storageError,
+      retrySave,
       toastMessage,
       showToast,
       patchWorldHints,
@@ -553,6 +562,8 @@ export function ZernixUserDataProvider({ children }: { children: ReactNode }) {
       ensureDefaultParty,
       patchPlaySessionMember,
       setPlaySessionTitle,
+      storageError,
+      retrySave,
       toastMessage,
       toggleLootFavorite,
       toggleNpcFavorite,

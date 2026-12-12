@@ -16,6 +16,7 @@ import {
   UserCircle,
 } from "lucide-react";
 
+import { NoteStatus } from "../../../components/StorageStatus";
 import { useZernixUserData } from "../../../context/ZernixUserDataContext";
 import { useAppContent } from "../../../hooks/useAppContent";
 import { useZernixGenerators } from "../../ZernixGeneratorsContext";
@@ -352,17 +353,7 @@ export function NpcCreatorView() {
               }}
               placeholder="Ваши заметки о персонаже…"
             />
-            <button
-              type="button"
-              className="zx-npc-notes__save"
-              onClick={() => {
-                showToast("Saved!");
-                noteGlow.bump();
-              }}
-            >
-              <ScrollText width={12} height={12} strokeWidth={1.5} aria-hidden />
-              Сохранить заметки
-            </button>
+            <NoteStatus noteKey={npcNoteKey} />
           </div>
         </aside>
 
@@ -409,7 +400,7 @@ export function NpcCreatorView() {
             onClick={() => {
               const segs = npcJoinSegments([npc.race, npc.creatureClass]);
               appendPrepDmNote(`[NPC] ${npc.name}${segs ? ` — ${segs}` : ""}`);
-              showToast("Сохранено в сессию");
+              showToast("Добавлено в заметки сессии");
             }}
           >
             <ClipboardCopy width={13} height={13} strokeWidth={1.5} aria-hidden />

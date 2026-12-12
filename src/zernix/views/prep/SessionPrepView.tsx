@@ -20,6 +20,7 @@ import {
   Zap,
 } from "lucide-react";
 
+import { NoteStatus } from "../../../components/StorageStatus";
 import { useZernixUserData } from "../../../context/ZernixUserDataContext";
 import { SESSION_BIOME_OPTIONS } from "../../../lib/sessionBiomeOptions";
 import { useZernixGenerators } from "../../ZernixGeneratorsContext";
@@ -578,20 +579,7 @@ export function SessionPrepView() {
           }}
           placeholder="Заметки мастера, тайминги, проверки, напоминания…"
         />
-        <div className="zx-prep-notes__foot">
-          <span className="zx-prep-notes__hint">Сохраняется локально</span>
-          <button
-            type="button"
-            className="zx-prep-notes__save"
-            onClick={() => {
-              showToast("Saved!");
-              prepNoteGlow.bump();
-            }}
-          >
-            <ScrollText width={13} height={13} strokeWidth={1.5} aria-hidden />
-            Сохранить заметки
-          </button>
-        </div>
+        <NoteStatus noteKey={prepDmKey} />
       </section>
     </div>
   );
